@@ -192,7 +192,8 @@ function frame(t){
  cam.position.set(x*.7,3.6,8.5);cam.lookAt(x*.85,1.2,-8);
  ren.render(scene,cam);if(!low)motion();requestAnimationFrame(frame)}
 try{$('nm').value=localStorage.getItem('name')||''}catch(e){}
-$('go').onclick=()=>{const n=$('nm').value.trim();if(!n){$('nm').placeholder='اول اسمت را بنویس';$('nm').focus();return}$('nm').value=n;$('nm').blur();try{localStorage.setItem('name',n)}catch(e){}sound();reset();run=true;$('menu').style.display='none'};
+if($('nm').value)$('nm').style.display='none';
+$('go').onclick=()=>{const n=$('nm').value.trim();if(!n){$('nm').placeholder='اول اسمت را بنویس';$('nm').focus();return}$('nm').value=n;$('nm').blur();$('nm').style.display='none';try{localStorage.setItem('name',n)}catch(e){}sound();reset();run=true;$('menu').style.display='none'};
 for(const id of['L','R','G','B','N']){const b=$(id);b.onpointerdown=e=>{e.preventDefault();K[id]=1};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>K[id]=0}
 const map={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'B',ArrowUp:'G',' ':'N'};
 onkeydown=e=>{if(map[e.key]&&run){K[map[e.key]]=1;e.preventDefault()}};onkeyup=e=>{if(map[e.key])K[map[e.key]]=0};
