@@ -34,7 +34,7 @@ h1{font:68px Lalezar,Tahoma;color:#ff4d8d;text-shadow:4px 4px 0 #2de2e6}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
 const T=THREE,$=i=>document.getElementById(i),wrap=$('w');
-const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.25));wrap.prepend(ren.domElement);
+const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));wrap.prepend(ren.domElement);
 const fx=document.createElement('canvas'),g2=fx.getContext('2d');ren.domElement.after(fx);
 const mask='radial-gradient(ellipse 55% 45% at 50% 62%,transparent 45%,#000 100%)';
 fx.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-mask-image:'+mask+';mask-image:'+mask;
@@ -80,7 +80,7 @@ function noiseTex(lo){const R=[...Array(65536)].map(Math.random),sm=t=>t*t*(3-2*
  const vn=(x,y,p)=>{const i=x|0,j=y|0,u=sm(x-i),w=sm(y-j),r=(a,b)=>R[(b%p)*256+(a%p)];return(r(i,j)*(1-u)+r(i+1,j)*u)*(1-w)+(r(i,j+1)*(1-u)+r(i+1,j+1)*u)*w};
  const t=tex(256,256,g=>{const d=g.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){let n=0,a=.5;for(let p=8;p<=128;p*=2){n+=a*vn(x*p/256,y*p/256,p);a*=.55}
   const c=Math.max(0,Math.min(255,255*(lo+(1-lo)*((n-.55)*2+.5)))),k=(y*256+x)*4;d.data[k]=d.data[k+1]=d.data[k+2]=c;d.data[k+3]=255}g.putImageData(d,0,0)});
- t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
 const grain=noiseTex(.6),wet=noiseTex(.15),rock=noiseTex(.65);rock.repeat.set(1/70,1/70);
 const glare=new T.DirectionalLight(0xffc080,.9);glare.position.set(1,2.5,-10);scene.add(glare);
 const N=90,SEG=3.2;
@@ -175,7 +175,7 @@ function place(m,os,ox){const p=rel(os,ox);m.position.set(p.x,0,p.z);m.visible=p
 let last=0,avg=16,low=false,seen=0;
 function frame(t){
  if(last&&t-last<250){avg+=(t-last-avg)*.03;seen++}
- if(!low&&seen>90&&avg>24){low=true;ren.setPixelRatio(.9);size();fx.style.display='none'}
+ if(!low&&seen>90&&avg>28){low=true;ren.setPixelRatio(Math.min(devicePixelRatio,1.25));size();fx.style.display='none'}
  const dt=Math.min((t-last)/1000,.05);last=t;if(run)update(dt);
  road();me.position.x=x;me.flames.visible=!!(run&&t0>=3&&K.N&&!empty&&nit>0);me.wheels.forEach(w=>w.rotation.x-=v*dt*2);
  for(const c of cars){place(c.m,c.s,c.x);c.m.rotation.y=-Math.atan(slope(c.s)-slope(s))}
