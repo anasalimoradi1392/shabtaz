@@ -30,7 +30,7 @@ h1{font:68px Lalezar,Tahoma;color:#ff4d8d;text-shadow:4px 4px 0 #2de2e6}
 <div id="hud"><div>سرعت<b id="sp">0</b></div><div>رتبه<b id="rk">8</b></div><div>مانده (متر)<b id="ds">3000</b></div><div>نیترو<b id="ni">100</b></div></div>
 <div id="al"></div>
 <div id="pad" style="align-items:flex-end"><div style="display:flex;gap:8px"><button id="L" aria-label="چپ">◀</button><button id="R" aria-label="راست">▶</button></div><div style="display:grid;grid-template-columns:84px 92px;gap:8px;align-items:end"><button id="N" style="grid-column:2;width:92px">نیترو</button><button id="B" style="grid-column:1;grid-row:2">ترمز</button><button id="G" style="grid-column:2;grid-row:2;width:92px;height:120px;border-radius:22px;background:#1a8f4acc">گاز</button></div></div>
-<div id="menu"><h1>شب‌تاز</h1><p id="msg">سه کیلومتر، هفت رقیب سمج که راهت را می‌بندند. اول شو و گیر پلیس نیفت.<br>گاز را نگه دار و با دکمه‌ها فرمان بده. ترمز همراه فرمان یعنی دریفت و پر شدن نیترو.</p><button id="car" style="width:auto;height:auto;border-radius:12px;padding:6px 20px;font-size:20px"></button><button id="go">شروع مسابقه</button></div>
+<div id="menu"><h1>شب‌تاز</h1><p id="msg">سه کیلومتر، هفت رقیب سمج که راهت را می‌بندند. اول شو و گیر پلیس نیفت.<br>گاز را نگه دار و با دکمه‌ها فرمان بده. ترمز همراه فرمان یعنی دریفت و پر شدن نیترو.</p><input id="nm" maxlength="16" placeholder="اسمت را بنویس" style="font:20px Vazirmatn,Tahoma;text-align:center;padding:8px;border-radius:12px;border:2px solid #2de2e6;background:#0008;color:#fff;user-select:text;-webkit-user-select:text"><button id="car" style="width:auto;height:auto;border-radius:12px;padding:6px 20px;font-size:20px"></button><button id="go">شروع مسابقه</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -141,7 +141,7 @@ function reset(){cars.forEach(c=>scene.remove(c.m));cars=[];if(cop)scene.remove(
  [[8,-4.6,55,0xff4d8d],[16,0,56,0x8f6bff],[24,4.6,57,0x2de2e6],[32,-4.6,59,0xffd23f],[40,0,61,0x35d07f],[48,4.6,62,0xff7a18],[56,0,56,0xd8101c]].forEach(r=>add('rival',...r));
  cars.forEach(c=>c.home=c.x)}
 reset();
-function end(text){run=false;K={};races++;if(races===NEED){pro=true;text+=' ماشین طلایی باز شد!'}pick();$('msg').textContent=text;$('go').textContent='دوباره';$('menu').style.display='flex';$('al').textContent='';if(gain)gain.gain.value=0}
+function end(text){run=false;K={};races++;if(races===NEED){pro=true;text+=' ماشین طلایی باز شد!'}pick();$('msg').textContent=($('nm').value?$('nm').value+'، ':'')+text;$('go').textContent='دوباره';$('menu').style.display='flex';$('al').textContent='';if(gain)gain.gain.value=0}
 function update(dt){
  t0+=dt;if(t0<3){$('al').textContent=Math.ceil(3-t0);return}
  if(nit<1)empty=true;if(nit>20)empty=false;
@@ -191,7 +191,8 @@ function frame(t){
  place(finish,3000,0);
  cam.position.set(x*.7,3.6,8.5);cam.lookAt(x*.85,1.2,-8);
  ren.render(scene,cam);if(!low)motion();requestAnimationFrame(frame)}
-$('go').onclick=()=>{sound();reset();run=true;$('menu').style.display='none'};
+try{$('nm').value=localStorage.getItem('name')||''}catch(e){}
+$('go').onclick=()=>{const n=$('nm').value.trim();if(!n){$('nm').placeholder='اول اسمت را بنویس';$('nm').focus();return}$('nm').value=n;$('nm').blur();try{localStorage.setItem('name',n)}catch(e){}sound();reset();run=true;$('menu').style.display='none'};
 for(const id of['L','R','G','B','N']){const b=$(id);b.onpointerdown=e=>{e.preventDefault();K[id]=1};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>K[id]=0}
 const map={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'B',ArrowUp:'G',' ':'N'};
 onkeydown=e=>{if(map[e.key]&&run){K[map[e.key]]=1;e.preventDefault()}};onkeyup=e=>{if(map[e.key])K[map[e.key]]=0};
