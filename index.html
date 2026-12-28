@@ -193,7 +193,7 @@ function end(text){odo+=Math.min(3,Math.floor(s/1000));if(odo>=42)odo=0;try{loca
 function update(dt){
  t0+=dt;if(t0<3){$('al').textContent=Math.ceil(3-t0);return}
  if(nit<1)empty=true;if(nit>20)empty=false;
- const boost=K.N&&!empty,steer=(K.R?1:0)-(K.L?1:0),drift=K.B&&Math.abs(steer)>.3&&v>25,max=(boost?90:66)+cur().bonus;
+ const boost=K.N&&!empty,steer=(K.R?1:0)-(K.L?1:0),drift=K.B&&Math.abs(steer)>.3&&v>25,max=(215+Math.max(0,cur().bonus)+(boost?86.4:0))/3.6;
  v+=(K.B?(drift?-8:-40):(K.G||boost)?(v<max?(boost?30:16):-20):-12)*dt;v=Math.max(0,v);
  nit=Math.max(0,Math.min(100,nit+(boost?(half?-14:-28):drift?22:3)*dt));
  const curv=slope(s+4)-slope(s-4);
