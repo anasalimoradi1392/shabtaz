@@ -107,8 +107,23 @@ for(let i=0;i<60;i++){const g=new T.Group(),k=4+Math.random()*5;
  const f=new T.Mesh(firs[i%3],pine);f.scale.setScalar(k*1.15);f.rotation.y=i*2.4;g.add(f);
  box(k*.07,k*.35,k*.07,wood,0,k*.17,0,g);ao(k,k,g);prop(g,Math.floor(i/2)*9.5,(i&1?1:-1)*(11+Math.random()*14))}
 for(let i=0;i<6;i++){const g=new T.Group();box(.3,11,.3,wood,0,5.5,0,g);box(2.4,.18,.18,wood,0,10.4,0,g);for(const o of[-1,1])box(.04,.04,48,glow(0x2a1a1a),o,10.5,-24,g);prop(g,i*47.6,9.2)}
-{const g=new T.Group(),face=tex(512,192,c=>{c.fillStyle='#1f6b3a';c.fillRect(0,0,512,192);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=8;c.strokeRect(8,8,496,176);c.font='bold 58px Tahoma';c.textAlign='center';c.direction='rtl';c.fillText('تایباد ۲۰ کیلومتر',256,85);c.fillText('ریزه ۴۲ کیلومتر',256,160)});
- const m=new T.Mesh(new T.PlaneGeometry(10,3.8),new T.MeshBasicMaterial({map:face}));m.position.y=8.5;g.add(m);box(.3,9,.3,wood,-7.8,4.5,0,g);box(.3,9,.3,wood,7.8,4.5,0,g);box(16,.3,.3,wood,0,9,-.2,g);prop(g,110,0)}
+let odo=0;try{odo=+localStorage.getItem('odo')||0}catch(e){}
+function board2(c,lines){c.fillStyle='#1f6b3a';c.fillRect(0,0,512,192);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=8;c.strokeRect(8,8,496,176);c.font='bold 58px Tahoma';c.textAlign='center';c.textBaseline='middle';c.direction='rtl';lines.forEach((t,i)=>c.fillText(t,256,lines.length>1?60+i*76:96))}
+const fa=n=>n.toLocaleString('fa-IR'),cv=document.createElement('canvas');cv.width=512;cv.height=192;const sctx=cv.getContext('2d'),signTex=new T.CanvasTexture(cv),sign=new T.Group();let shown=-1;
+{const m=new T.Mesh(new T.PlaneGeometry(10,3.8),new T.MeshBasicMaterial({map:signTex}));m.position.y=8.5;sign.add(m);box(.3,9,.3,wood,-7.8,4.5,0,sign);box(.3,9,.3,wood,7.8,4.5,0,sign);box(16,.3,.3,wood,0,9,-.2,sign);scene.add(sign)}
+const towns=[[20,'تایباد'],[42,'ریزه']].map(([km,name])=>{const parts=[],walls=[0xd9b48a,0xc98f6b,0xe6d3b0,0xb8a48c].map(c=>mat(c,{metalness:0,roughness:1})),roof=mat(0x8a2f22,{metalness:0}),win=glow(0xffd880);
+ for(let i=0;i<28;i++){const g=new T.Group(),side=i&1?1:-1,w=4+i%3,ht=3+(i*7%4);box(w,ht,5,walls[i%4],0,ht/2,0,g);
+  const t=new T.Mesh(new T.ConeGeometry(w*.8,1.8,4),roof);t.position.y=ht+.9;t.rotation.y=Math.PI/4;g.add(t);
+  for(const o of[-1,1]){box(.8,.9,.05,win,o*w*.25,ht*.6,2.53,g);box(.05,.9,.8,win,-side*(w/2+.02),ht*.6,o*1.3,g)}
+  scene.add(g);parts.push({g,off:Math.floor(i/2)*11,x:side*(13+(i*5%7))})}
+ const g=new T.Group(),mc=document.createElement('canvas');mc.width=512;mc.height=192;board2(mc.getContext('2d'),['به '+name+' خوش آمدید']);
+ const m=new T.Mesh(new T.PlaneGeometry(6,2.25),new T.MeshBasicMaterial({map:new T.CanvasTexture(mc)}));m.position.y=4;g.add(m);box(.2,3,.2,wood,0,1.5,0,g);scene.add(g);parts.push({g,off:-12,x:10.5});
+ return{km,parts}});
+function journey(){const k=Math.min(2,Math.max(0,Math.ceil((s-135)/1000))),total=odo+k;
+ if(total!==shown){shown=total;board2(sctx,[['تایباد',20],['ریزه',42]].filter(a=>a[1]>total).map(a=>a[0]+' '+fa(a[1]-total)+' کیلومتر'));signTex.needsUpdate=true}
+ place(sign,110+k*1000,0);sign.visible=sign.visible&&total<42;
+ for(const t of towns){const at=(t.km-odo)*1000;for(const q of t.parts)place(q.g,at+q.off,q.x);
+  for(const p of props)if(Math.abs(p.x)>10&&p.s>at-20&&p.s<at+160)p.g.visible=false}}
 for(let i=0;i<10;i++){const g=new T.Group();halo(0xf0c4b0,26,6,0,1.6,0,g,.22,false);prop(g,i*28.56,(i&1?1:-1)*(6+Math.random()*9))}
 halo(0xffd090,170,130,-95,38,-370,scene,.8).material.fog=false;
 function peak(pts,color,z){const sh=new T.Shape();pts.forEach((q,i)=>i?sh.lineTo(...q):sh.moveTo(...q));const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color,map:rock,fog:false}));m.position.set(15,-2,z);scene.add(m)}
@@ -163,7 +178,7 @@ function reset(){cars.forEach(c=>scene.remove(c.m));cars=[];if(cop)scene.remove(
  [[8,-4.6,55,0xff4d8d],[16,0,56,0x8f6bff],[24,4.6,57,0x2de2e6],[32,-4.6,59,0xffd23f],[40,0,61,0x35d07f],[48,4.6,62,0xff7a18],[56,0,56,0xd8101c]].forEach(r=>add('rival',...r));
  cars.forEach(c=>c.home=c.x)}
 reset();
-function end(text){$('lb').style.display='none';run=false;K={};races++;if(races===NEED){pro=true;text+=' ماشین طلایی باز شد!'}pick();wallet(0);$('msg').textContent=($('nm').value?$('nm').value+'، ':'')+text;$('go').textContent='دوباره';$('menu').style.display='flex';$('al').textContent='';if(gain)gain.gain.value=0;if(ng)ng.gain.value=0;fl.visible=false}
+function end(text){odo+=Math.min(3,Math.floor(s/1000));if(odo>=42)odo=0;try{localStorage.setItem('odo',odo)}catch(e){}$('lb').style.display='none';run=false;K={};races++;if(races===NEED){pro=true;text+=' ماشین طلایی باز شد!'}pick();wallet(0);$('msg').textContent=($('nm').value?$('nm').value+'، ':'')+text;$('go').textContent='دوباره';$('menu').style.display='flex';$('al').textContent='';if(gain)gain.gain.value=0;if(ng)ng.gain.value=0;fl.visible=false}
 function update(dt){
  t0+=dt;if(t0<3){$('al').textContent=Math.ceil(3-t0);return}
  if(nit<1)empty=true;if(nit>20)empty=false;
@@ -211,6 +226,7 @@ function frame(t){
  for(const c of cars){place(c.m,c.s,c.x);c.m.rotation.y=-Math.atan(slope(c.s)-slope(s))}
  if(cop)place(cop.m,cop.s,cop.x);
  for(const p of props){if(p.s<s-25)p.s+=285.6;if(p.s>s+300)p.s-=285.6;place(p.g,p.s,p.x)}
+ journey();
  place(finish,3000,0);
  const on=fl.visible;kick+=((on?1:0)-kick)*.12;
  if(on)for(const f of fl.children)if(f.userData.len){const k=.75+Math.random()*.55;f.scale.set(.85+Math.random()*.3,k,.85+Math.random()*.3);f.position.z=2.4+f.userData.len*k/2}
