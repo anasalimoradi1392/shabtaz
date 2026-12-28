@@ -173,10 +173,13 @@ function drawShop(){const box_=$('shop');box_.textContent='';const btn=(t,f)=>{c
  for(const c of CARS){const mine=has(c.id),b=btn(c.name+(c.bonus<0?' · معمولی · ':' · سرعت +'+c.bonus+' · ')+(sel===c.id?'انتخاب شده':mine?'انتخاب':c.price+' سکه'+(coins<c.price?' (کمه)':'')),()=>{if(!has(c.id)){if(coins<c.price)return;owned.push(c.id);wallet(-c.price)}sel=c.id;pick();wallet(0);drawShop()});
   b.style.borderColor=sel===c.id?'#ffd23f':'#'+c.color.toString(16).padStart(6,'0')}}
 $('car').onclick=()=>{drawShop();showShop(true)};
-function record(t,rank){wallet(Math.max(1,9-rank)*50);const l=board();l.push({n:$('nm').value||'بی‌نام',t:+t.toFixed(1)});l.sort((a,b)=>a.t-b.t);try{localStorage.setItem('top',JSON.stringify(l.slice(0,5)))}catch(e){}}
+function points(){try{return JSON.parse(localStorage.getItem('pts'))||{}}catch(e){return{}}}
+function record(t,rank){const all=points(),who=$('nm').value||'بی‌نام';all[who]=(all[who]||0)+(rank<=3?6-rank:0);try{localStorage.setItem('pts',JSON.stringify(all))}catch(e){}wallet(Math.max(1,9-rank)*50);const l=board();l.push({n:$('nm').value||'بی‌نام',t:+t.toFixed(1)});l.sort((a,b)=>a.t-b.t);try{localStorage.setItem('top',JSON.stringify(l.slice(0,5)))}catch(e){}}
 wallet(daily?100:0);
 $('lbb').onclick=()=>{const b=$('lb');if(b.style.display!=='none'){b.style.display='none';return}
- const l=board();b.textContent='';for(const[i,e]of(l.length?l:[null]).entries()){const d=document.createElement('div');d.textContent=e?(i+1)+'. '+e.n+' — '+e.t+' ثانیه':'هنوز مسابقه‌ای تموم نشده';b.append(d)}b.style.display='block'};
+ const l=board();b.textContent='';const line=t=>{const d=document.createElement('div');d.textContent=t;b.append(d)};
+ line('🏆 امتیازها');const ps=Object.entries(points()).sort((a,c)=>c[1]-a[1]).slice(0,5);ps.forEach(([n,p],i)=>line((i+1)+'. '+n+' — '+p+' امتیاز'));if(!ps.length)line('هنوز امتیازی ثبت نشده');
+ line('⏱ بهترین زمان‌ها');l.forEach((e,i)=>line((i+1)+'. '+e.n+' — '+e.t+' ثانیه'));b.style.display='block'};
 let ac,osc,gain;
 let ng=null,kick=0;
 function sound(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';const f=ac.createBiquadFilter();f.frequency.value=500;gain=ac.createGain();gain.gain.value=0;osc.connect(f);f.connect(gain);gain.connect(ac.destination);osc.start();const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
